@@ -17283,7 +17283,7 @@ else{bump();injectGroupCard();}
      document.title / header h1 을 자기 버전으로 덮어써서 깜빡임이 생긴다.
      아래 가드가 표기를 단일 최신값으로 "항상" 되돌려 깜빡임을 없앤다.
      버전 문자열만 바꾸고 싶으면 DISPLAY_VERSION 값만 수정하면 된다. */
-  const DISPLAY_VERSION='v356';
+  const DISPLAY_VERSION='v357';
   const TITLE_TEXT  = 'FILM HK RENTAL 관리자 ' + DISPLAY_VERSION;
   const HEADER_TEXT = 'FILM HK RENTAL · 관리자 ' + DISPLAY_VERSION;
   let __printing = false;   // 인쇄 중에는 PDF 파일명 로직을 방해하지 않는다
@@ -26959,6 +26959,8 @@ header .brand h1{position:absolute!important;width:1px!important;height:1px!impo
 #website .fhk-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 #website .fhk-ck{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:14px;color:#E5E7EB;cursor:pointer}
 #website .fhk-ck input{width:18px;height:18px;accent-color:#FACC15}
+#website .fhk-menu-ck em{margin-left:auto;font-style:normal;font-size:12px;color:#8C93A0}
+#website .fhk-menu-ck em.on{color:#FACC15}
 #website .fhk-faq{border:1px solid #2A2D35;border-radius:10px;padding:10px;margin-bottom:8px;background:#14161B}
 #website .fhk-faq-hd{display:flex;gap:6px;align-items:center;margin-bottom:6px;font-size:12px;color:#8C93A0}
 #website .fhk-faq-hd span{flex:1}
@@ -26985,6 +26987,9 @@ header .brand h1{position:absolute!important;width:1px!important;height:1px!impo
   const S=()=>{ try{ return state; }catch(_){ return window.state||{}; } };
   const $=id=>document.getElementById(id);
   const cur=()=>{ const st=S(); return st.siteText||{}; };
+  /* v357 렌탈 홈페이지 메뉴 공개 · 비공개 — [키, 메뉴 이름, 기본값(저장한 적 없을 때)]. 키는 홈페이지 assets/shell.js NAV 키와 같음.
+     메뉴를 더 관리하려면 이 목록에 한 줄 추가 + 홈페이지 NAV 에 같은 키. 끄면 메뉴 · 진입 버튼만 숨기고 페이지 · 데이터는 그대로 */
+  const MENU=[['quick','빠른 견적',true],['gear','장비',true],['packages','패키지',false],['guide','이용안내',true],['studio','FILM HK ↗ (회사 홈페이지 링크)',true]];
   // 공개용: 빈 칸 빼고, 길이 제한
   window.fhkSiteTextPublic=function(){
     const x=cur(); if(!x||!Object.keys(x).length) return null;
@@ -26998,6 +27003,7 @@ header .brand h1{position:absolute!important;width:1px!important;height:1px!impo
       o.guide={must:L(g.must,160),discount:{intro:cut((g.discount||{}).intro,500),student:L((g.discount||{}).student,120),studentNote:cut((g.discount||{}).studentNote,200),partner:cut((g.discount||{}).partner,300),multi:L((g.discount||{}).multi,120)},
         first:{title:cut((g.first||{}).title,40),items:L((g.first||{}).items,80),note:cut((g.first||{}).note,300)},
         location:{intro:cut((g.location||{}).intro,600),way:cut((g.location||{}).way,400),tip:cut((g.location||{}).tip,600),kakaoMap:cut((g.location||{}).kakaoMap,300)}}; }
+    if(x.menu&&typeof x.menu==='object'){ o.menu={}; MENU.forEach(([k,,on])=>{ o.menu[k]=typeof x.menu[k]==='boolean'?x.menu[k]:on; }); }   // v357 메뉴 공개 · 비공개
     if(x.contact){ o.contact={}; ['phone','kakao','kakaoUrl','email','address','naverMap','company','ceo','bizNo'].forEach(k=>{ const v=cut(x.contact[k],300); if(v) o.contact[k]=v; }); }
     return o;
   };
@@ -27019,6 +27025,10 @@ header .brand h1{position:absolute!important;width:1px!important;height:1px!impo
         ${field('notice.text','문구',n.text,'예: 설 연휴 2/8~2/12 휴무 · 2/7까지 반납 부탁드려요')}
         ${field('notice.link','누르면 갈 주소 (선택)',n.link,'예: https://pf.kakao.com/...')}
         <p class="fhk-hint">손님이 × 로 닫으면 그 방문 동안은 안 보여요. 문구를 바꾸면 다시 보여요.</p>
+      </div>
+      <div class="card"><h3>🧭 메뉴 공개 <small>렌탈 홈페이지 위쪽 메뉴 · 연결 버튼</small></h3>
+        ${MENU.map(([k,label,on])=>{ const v=(x.menu&&typeof x.menu[k]==='boolean')?x.menu[k]:on; return `<label class="fhk-ck fhk-menu-ck"><input type="checkbox" data-st="menu.${k}" ${v?'checked':''}>${H(label)}<em class="${v?'on':''}">${v?'게시':'비공개'}</em></label>`; }).join('')}
+        <p class="fhk-hint">체크 = 게시, 체크 해제 = 비공개. 비공개로 두면 메뉴와 첫 화면 · 빠른 견적의 연결 버튼에서 빠져요. 페이지 · 장비 · 패키지 정보는 지워지지 않아요. 바꾼 뒤 <b>저장하고 홈페이지 반영</b>을 눌러야 반영돼요.</p>
       </div>
       <div class="card"><h3>🏁 첫 화면 <small>검정 소개 화면</small></h3>
         ${field('hero.eyebrow','맨 위 작은 글',h.eyebrow,dh.eyebrow)}
@@ -27102,7 +27112,8 @@ header .brand h1{position:absolute!important;width:1px!important;height:1px!impo
       if(k==='down'&&i<faq.length-1){ [faq[i+1],faq[i]]=[faq[i],faq[i+1]]; }
       keep();
     });
-    sec.addEventListener('input',e=>{ const q=e.target.closest('[data-fq]'); if(q){ const i=+q.closest('.fhk-faq').dataset.i; faq[i][q.dataset.fq]=q.value; } const m=$('fhkStMsg'); if(m&&!m.textContent.includes('저장 안')){ m.textContent='저장 안 한 변경이 있어요'; m.className='fhk-st-msg'; } });
+    sec.addEventListener('input',e=>{ const mk=e.target.closest('.fhk-menu-ck input'); if(mk){ const em=mk.parentElement.querySelector('em'); if(em){ em.textContent=mk.checked?'게시':'비공개'; em.className=mk.checked?'on':''; } }
+      const q=e.target.closest('[data-fq]'); if(q){ const i=+q.closest('.fhk-faq').dataset.i; faq[i][q.dataset.fq]=q.value; } const m=$('fhkStMsg'); if(m&&!m.textContent.includes('저장 안')){ m.textContent='저장 안 한 변경이 있어요'; m.className='fhk-st-msg'; } });
     function syncFaq(){ sec.querySelectorAll('.fhk-faq').forEach(bx=>{ const i=+bx.dataset.i; faq[i]={q:bx.querySelector('[data-fq="q"]').value,a:bx.querySelector('[data-fq="a"]').value}; }); }
     // 다른 칸에 적던 것을 잃지 않게: 지금 칸 값을 state 에 임시로 담았다가 다시 그림 (저장은 '저장' 버튼에서)
     function keep(after){ const st=S(); const tmp=read(); const before=st.siteText; st.siteText=tmp; render(); st.siteText=before; if(after) after(); }

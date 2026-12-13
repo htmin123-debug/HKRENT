@@ -11,7 +11,7 @@
 
 | 파일 | 설명 |
 | --- | --- |
-| `index.html` | 관리자 앱 전체 (UI·로직·스타일 포함, v353) |
+| `index.html` | 관리자 앱 전체 (UI·로직·스타일 포함, v357) |
 | `web-admin.js` | 보조 스크립트 |
 | `quote.html` | 옛 견적 장바구니 페이지 (`rental_requests`에 직접 저장) |
 | `assets/logo-white.png` | 로고 |
