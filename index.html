@@ -3792,6 +3792,7 @@ window.fhkSortEquipmentIds=function(ids){
         cloudLoaded=true;
         try{localStorage.removeItem(STORAGE_KEY)}catch(e){}
         renderCurrent();
+        try{ setTimeout(()=>{ if(typeof window.fhkPublishIfChanged==='function') window.fhkPublishIfChanged(); },800); }catch(_){}   // v358: 최신 자료를 받은 뒤에 홈페이지 목록 맞춤
         if(!silent) notify('Supabase 데이터 새로고침 완료','success');
         return true;
       }
@@ -3985,6 +3986,16 @@ window.fhkSortEquipmentIds=function(ids){
 
   window.filmhkSaveNow=()=>cloudSave('수동 저장',{silent:false,history:true});
   window.filmhkSyncNow=()=>cloudLoad({force:true,silent:false});
+  /* v358: 홈페이지 공개 목록은 '클라우드 최신 자료를 받은 화면'에서만 올림.
+     (휴대폰에서 앱을 막 열어 아직 클라우드를 못 받았거나, 오래 열어둔 창이 예전 자료로 목록을 덮어 추가 옵션 · 홈페이지 카드가 사라지던 문제) */
+  window.fhkCloudFresh=async()=>{
+    if(!cloudLoaded||cloudLoading) return false;
+    if(cloudSaving) return 'saving';
+    try{ const {data,error}=await client.from('app_state').select('updated_at').eq('id',CLOUD_STATE_ID).maybeSingle();
+      if(error||!data) return false;
+      return sameT(data.updated_at,lastRemoteUpdatedAt)?true:false;
+    }catch(_){ return false; }
+  };
   window.filmhkCloudStatus=async()=>{const user=await getUser().catch(()=>null); const row=await fetchRemote().catch(e=>({error:e.message})); const result={version:VERSION,user:user?.email||null,cloudLoaded,lastRemoteUpdatedAt,localCounts:{equipment:state?.equipment?.length,customers:state?.customers?.length,bookings:state?.bookings?.length},remoteUpdatedAt:row?.updated_at||null,remoteCounts:row?.data?{equipment:row.data.equipment?.length,customers:row.data.customers?.length,bookings:row.data.bookings?.length}:null,row}; console.log('[FILM HK '+VERSION+']',result); return result;};
 
   async function boot(){
@@ -17283,7 +17294,7 @@ else{bump();injectGroupCard();}
      document.title / header h1 을 자기 버전으로 덮어써서 깜빡임이 생긴다.
      아래 가드가 표기를 단일 최신값으로 "항상" 되돌려 깜빡임을 없앤다.
      버전 문자열만 바꾸고 싶으면 DISPLAY_VERSION 값만 수정하면 된다. */
-  const DISPLAY_VERSION='v357';
+  const DISPLAY_VERSION='v358';
   const TITLE_TEXT  = 'FILM HK RENTAL 관리자 ' + DISPLAY_VERSION;
   const HEADER_TEXT = 'FILM HK RENTAL · 관리자 ' + DISPLAY_VERSION;
   let __printing = false;   // 인쇄 중에는 PDF 파일명 로직을 방해하지 않는다
@@ -22953,13 +22964,26 @@ button:active,.btn:active,.tab-btn:active,.side-btn:active{filter:brightness(.82
     categories.forEach(c=>c.models.forEach(m=>{ const w=wm[m.name]; if(w&&typeof w==='object'){ const o=pick(w); if(Object.keys(o).length) m.web=o; } }));
   }
   let lastCatSig='', pubState={at:null,err:'',models:0};
+  /* v358: 홈페이지에 올라가 있는 목록이 이 화면이 만든 것과 다르면(다른 창이 예전 자료로 덮은 경우) 다시 올려서 고침. 1분마다 한 번만 확인 */
+  let lastRemoteCheck=0;
+  const sigHash=(t)=>{ let h=0; for(let i=0;i<t.length;i++){ h=(h*31+t.charCodeAt(i))|0; } return String(h>>>0)+':'+t.length; };
+  async function remoteStale(sig){
+    if(Date.now()-lastRemoteCheck<55000) return false; lastRemoteCheck=Date.now();
+    try{ const c=client(); const {data,error}=await c.from('public_catalog').select('data').eq('id',CATALOG_ID).maybeSingle();
+      if(error||!data||!data.data) return false;
+      return (data.data.sig||'')!==sigHash(sig);
+    }catch(_){ return false; }
+  }
   async function publishCatalog(force){
     const c=client(); if(!c||!(await loggedIn())) return false;
     const data=buildCatalog(); const sig=JSON.stringify(data);
     pubState.models=data.categories.reduce((a,x)=>a+x.models.length,0);
-    if(!force&&sig===lastCatSig) return true;
+    if(!force&&sig===lastCatSig&&!(await remoteStale(sig))) return true;
+    const fresh=typeof window.fhkCloudFresh==='function'?await window.fhkCloudFresh():true;
+    if(fresh==='saving') return true;   // 저장이 끝나면 저장 쪽에서 다시 올림
+    if(!fresh){ pubState.skip=new Date().toISOString(); return false; }   // v358 클라우드 최신이 아니면 올리지 않음
     try{
-      const { error }=await c.from('public_catalog').upsert({id:CATALOG_ID,data,updated_at:new Date().toISOString()});
+      const { error }=await c.from('public_catalog').upsert({id:CATALOG_ID,data:Object.assign({},data,{sig:sigHash(sig)}),updated_at:new Date().toISOString()});
       if(error) throw error;
       lastCatSig=sig; pubState.at=new Date().toISOString(); pubState.err='';
     }catch(e){ pubState.err=tableHint(e); }
