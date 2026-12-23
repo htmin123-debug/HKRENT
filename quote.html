@@ -271,7 +271,7 @@ footer{max-width:720px;margin:10px auto 0;padding:0 16px 20px;color:var(--mute);
           <label class="field">연락처 *<input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="010-0000-0000" value="${H(form.phone)}"></label>
         </div>
         <div class="two">
-          <label class="field">구분<select id="fType">${['일반','학생/독립영화','법인'].map(x=>`<option${x===form.type?' selected':''}>${x}</option>`).join('')}</select></label>
+          <label class="field">구분<select id="fType">${['일반','학생/독립영화','사업자'].map(x=>`<option${x===form.type?' selected':''}>${x}</option>`).join('')}</select></label>
           <label class="field">소속 · 작품명<input id="fOrg" maxlength="80" value="${H(form.org)}"></label>
         </div>
         <label class="field">요청사항<textarea id="fMsg" maxlength="1000" placeholder="촬영 내용, 필요한 구성품, 픽업·반납 방법 등">${H(form.msg)}</textarea></label>
