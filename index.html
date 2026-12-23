@@ -27037,7 +27037,7 @@ header .brand h1{position:absolute!important;width:1px!important;height:1px!impo
     return `<label class="fhk-f">${H(label)}${tag}</label>`; }
   function render(){
     const sec=$('website'); if(!sec) return;
-    const x=cur(), h=x.hero||{}, n=x.notice||{}, f=x.facts||[], c=x.contact||{}, dh=DEF.site.hero, df=DEF.site.facts, dc=DEF.contact;
+    const x=cur(), h=x.hero||{}, n=x.notice||{}, c=x.contact||{}, dh=DEF.site.hero, dc=DEF.contact;
     const g=x.guide||{}, gd=g.discount||{}, gl=g.location||{}, gf=g.first||{};
     const area=(name,label,val,ph,rows)=>`<label class="fhk-f">${H(label)}<textarea data-st="${name}" data-lines="${/must|student$|multi|first\.items/.test(name)?1:''}" rows="${rows||3}" placeholder="${H(ph)}">${H(val||'')}</textarea></label>`;
     if(!faq) faq=(Array.isArray(x.faq)&&x.faq.length?x.faq:DEF.faq).map(q=>({q:q.q,a:q.a}));
@@ -27061,10 +27061,6 @@ header .brand h1{position:absolute!important;width:1px!important;height:1px!impo
         <div class="fhk-three">${[0,1,2].map(i=>field('hero.chips.'+i,'알약 '+(i+1),(h.chips||[])[i]||'',dh.chips[i]||'')).join('')}</div>
         <p class="fhk-hint">칸에 <b>-</b> 만 적으면 그 줄(알약)을 숨겨요. 예: 큰 제목을 한 줄만 쓰려면 2줄에 -</p>
       </div>
-      <div class="card"><h3>✅ 장점 3개 <small>첫 화면 아래</small></h3>
-        <p class="fhk-hint">설명에 {days} 는 연속회차 최대 일수, {best} 는 그때 할인율로 바뀌어요.</p>
-        ${[0,1,2].map(i=>`<div class="fhk-two">${field('facts.'+i+'.t','제목 '+(i+1),(f[i]||{}).t,df[i].t)}${field('facts.'+i+'.d','설명 '+(i+1),(f[i]||{}).d,df[i].d,{area:1})}</div>`).join('')}
-      </div>
       <div class="card"><h3>☎️ 연락처 · 사업자 정보 <small>문의 영역 · 바닥글 · 이용안내</small></h3>
         <div class="fhk-two">${field('contact.phone','전화',c.phone,dc.phone)}${field('contact.email','이메일',c.email,dc.email)}</div>
         <div class="fhk-two">${field('contact.kakao','카카오톡 채널 이름',c.kakao,dc.kakao)}${field('contact.kakaoUrl','카카오톡 채널 주소',c.kakaoUrl,dc.kakaoUrl||'예: https://pf.kakao.com/_xxxx')}</div>
@@ -27074,8 +27070,7 @@ header .brand h1{position:absolute!important;width:1px!important;height:1px!impo
       </div>
       <div class="card" style="grid-column:1/-1"><h3>📘 이용안내 <small>이용안내 페이지 · 여러 줄 칸은 한 줄에 하나씩</small></h3>
         <div class="fhk-two">
-          <div>${area('guide.must','꼭 확인해 주세요 (한 줄에 하나)',(g.must||[]).join('\n'),GDEF.must.join('\n'),5)}
-            ${area('guide.discount.intro','할인 안내 첫 문단',gd.intro,GDEF.discount.intro,3)}</div>
+          <div>${area('guide.discount.intro','할인 안내 첫 문단',gd.intro,GDEF.discount.intro,3)}</div>
           <div>${area('guide.discount.student','학생 · 독립영화 할인 항목 (한 줄에 하나)',(gd.student||[]).join('\n'),GDEF.discount.student.join('\n'),3)}
             ${field('guide.discount.studentNote','학생 할인 주의 문구',gd.studentNote,GDEF.discount.studentNote)}
             ${area('guide.discount.partner','제휴 기관 · 대학교 학과 추가 할인 안내',gd.partner,GDEF.discount.partner,3)}
